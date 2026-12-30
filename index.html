@@ -21,10 +21,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&family=Yusei+Magic&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = 'night';</script>
 </head>
 <body>
 <main class="shop">
   <header class="pop">
+    <i class="burst-box" aria-hidden="true"></i>
     <svg class="burst" viewBox="0 0 280 210" aria-hidden="true"><polygon id="burst-shade" fill="#17130f"/><polygon id="burst-shape" fill="#e3001b" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>
     <p class="ten"><b>10秒</b>で<br>終わる！</p>
     <h1>ひめ、<br><wbr>そこにいる。</h1>
@@ -39,7 +41,7 @@
 
   <section class="kiosk" aria-label="試遊台">
     <div class="tv" id="tv">
-      <div class="bezel"><canvas id="crt" role="img" aria-label="ゲーム画面。夕焼けの海辺に勇者がいて、右のほうに姫が立っている。"></canvas><i class="glare"></i></div>
+      <div class="bezel"><canvas id="spill" width="20" height="15" aria-hidden="true"></canvas><canvas id="crt" role="img" aria-label="ゲーム画面。夕焼けの海辺に勇者がいて、右のほうに姫が立っている。"></canvas><i class="glare"><canvas id="prints" aria-hidden="true"></canvas></i></div>
       <div class="panel">
         <span class="brand">NAGEYARI<small>14型</small></span>
         <button class="knob dial" id="dial" aria-label="チャンネルを回す"><i></i></button>
@@ -52,15 +54,15 @@
     <div class="shelf">
       <p class="notice"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#d5001a" stroke-width="4"/><path d="M13 21v-7a2 2 0 0 1 4 0v5-9a2 2 0 0 1 4 0v9-8a2 2 0 0 1 4 0v9-5a2 2 0 0 1 4 0v9c0 5-3 8-8 8-4 0-6-2-8-6l-3-6c-1-2 2-3 3-1z" fill="#222"/><path d="M8 8l24 24" stroke="#d5001a" stroke-width="4"/></svg><span><small>展示品につき</small>お手を触れないでください</span></p>
       <div class="pad" id="pad">
-        <i class="cord" aria-hidden="true"></i>
+        <svg class="cord" viewBox="0 0 190 44" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="cord" d="M-2 4C0 14 4 24 10.0 31.5L12.2 31.3 14.3 30.6 16.3 29.6 18.0 28.2 19.3 26.6 20.3 24.8 20.9 23.0 21.1 21.2 20.9 19.6 20.4 18.2 19.6 17.1 18.6 16.4 17.5 16.1 16.4 16.2 15.4 16.8 14.5 17.7 14.0 19.0 13.7 20.5 13.8 22.2 14.3 24.0 15.1 25.7 16.4 27.3 18.0 28.7 19.9 29.7 22.0 30.4 24.2 30.7 26.4 30.6 28.6 30.0 30.6 29.1 32.3 27.8 33.8 26.3 34.8 24.5 35.5 22.7 35.8 20.9 35.7 19.3 35.3 17.8 34.6 16.6 33.6 15.8 32.5 15.4 31.4 15.5 30.4 15.9 29.5 16.8 28.8 18.0 28.5 19.4 28.5 21.1 28.8 22.8 29.6 24.6 30.8 26.2 32.3 27.7 34.2 28.8 36.2 29.6 38.4 30.0 40.6 30.0 42.8 29.6 44.8 28.7 46.7 27.5 48.2 26.0 49.4 24.4 50.2 22.6 50.5 20.8 50.5 19.1 50.2 17.6 49.5 16.3 48.6 15.4 47.6 14.9 46.5 14.9 45.4 15.2 44.4 16.0 43.7 17.1 43.3 18.5 43.2 20.1 43.5 21.9 44.2 23.7 45.2 25.4 46.7 26.9 48.4 28.1 50.4 29.0 52.6 29.5 54.8 29.6 57.0 29.3 59.1 28.6 61.0 27.5 62.6 26.0 63.9 24.4 64.7 22.6 65.2 20.9 65.3 19.1 65.0 17.6 64.5 16.3 63.6 15.3 62.6 14.7 61.5 14.5 60.4 14.8 59.4 15.5 58.6 16.5 58.1 17.9 57.9 19.5 58.1 21.2 58.7 23.0 59.7 24.7 61.0 26.3 62.7 27.7 64.7 28.7 66.8 29.3 69.0 29.5 71.2 29.3 73.3 28.7 75.3 27.7 77.0 26.3 78.3 24.7 79.3 23.0 79.9 21.2 80.1 19.5 79.9 17.9 79.4 16.5 78.6 15.5 77.6 14.8 76.5 14.5 75.4 14.7 74.4 15.3 73.5 16.3 73.0 17.6 72.7 19.1 72.8 20.9 73.3 22.6 74.1 24.4 75.4 26.0 77.0 27.5 78.9 28.6 81.0 29.3 83.2 29.6 85.4 29.5 87.6 29.0 89.6 28.1 91.3 26.9 92.8 25.4 93.8 23.7 94.5 21.9 94.8 20.1 94.7 18.5 94.3 17.1 93.6 16.0 92.6 15.2 91.5 14.9 90.4 14.9 89.4 15.4 88.5 16.3 87.8 17.6 87.5 19.1 87.5 20.8 87.8 22.6 88.6 24.4 89.8 26.0 91.3 27.5 93.2 28.7 95.2 29.6 97.4 30.0 99.6 30.0 101.8 29.6 103.8 28.8 105.7 27.7 107.2 26.2 108.4 24.6 109.2 22.8 109.5 21.1 109.5 19.4 109.2 18.0 108.5 16.8 107.6 15.9 106.6 15.5 105.5 15.4 104.4 15.8 103.4 16.6 102.7 17.8 102.3 19.3 102.2 20.9 102.5 22.7 103.2 24.5 104.2 26.3 105.7 27.8 107.4 29.1 109.4 30.0 111.6 30.6 113.8 30.7 116.0 30.4 118.1 29.7 120.0 28.7 121.6 27.3 122.9 25.7 123.7 24.0 124.2 22.2 124.3 20.5 124.0 19.0 123.5 17.7 122.6 16.8 121.6 16.2 120.5 16.1 119.4 16.4 118.4 17.1 117.6 18.2 117.1 19.6 116.9 21.2 117.1 23.0 117.7 24.8 118.7 26.6 120.0 28.2 121.7 29.6 123.7 30.6 125.8 31.3 128.0 31.5C146 34 152 14 160 16S166 26 166 36" stroke="#0d0c0e" stroke-width="4.2"/><use href="#cord" style="stroke:#454249;stroke-width:2.6"/><use href="#cord" transform="translate(-.5 -.9)" style="stroke:#c9c6cf;stroke-width:.8;opacity:.8"/></g><path d="M160 29h12l2 15h-16z" fill="#1c1b1e"/><path d="M160 33h12M159.500 37h13M159 41h14" stroke="#4a484e" stroke-width="1"/></svg>
         <div class="dpad" id="dpad" role="group" aria-label="左右に歩く"><i class="cross"></i><i class="l"></i><i class="r"></i><span class="tape">あるく</span></div>
         <div class="mids">
           <button data-b="S" aria-label="SELECT"><i></i><span>SELECT</span></button>
           <button data-b="E" aria-label="START"><i></i><span>START</span></button>
         </div>
         <div class="ab">
-          <button data-b="B" aria-label="B 土下座"><i>B</i><span class="tape">土下座</span></button>
-          <button data-b="A" aria-label="A ジャンプ"><i>A</i><span class="tape">ジャンプ</span></button>
+          <button data-b="B" aria-label="B 土下座"><i><b>B</b></i><span class="tape">土下座</span></button>
+          <button data-b="A" aria-label="A ジャンプ"><i><b>A</b></i><span class="tape">ジャンプ</span></button>
         </div>
       </div>
       <p class="keys"><span><kbd>←</kbd><kbd>→</kbd> あるく</span><span><kbd>Z</kbd> ジャンプ</span><span><kbd>X</kbd> 土下座</span><span><kbd>Enter</kbd> START</span><span><kbd>Shift</kbd> SELECT</span></p>
@@ -70,7 +72,7 @@
   <aside class="memo" aria-live="polite">
     <h2>店長より</h2>
     <p id="memo">いらっしゃいませ。STARTを押すと始まります。たいてい2秒で終わります。</p>
-    <button class="act" id="report" hidden>死亡届を出す</button>
+    <button class="act" id="report" hidden>死亡届<span>を出す</span></button>
   </aside>
 
   <section class="record" aria-label="対戦成績">
@@ -99,6 +101,7 @@
 <script src="art.js"></script>
 <script src="sound.js"></script>
 <script src="crt.js"></script>
+<script src="materials.js"></script>
 <script src="deaths.js"></script>
 <script src="updates.js"></script>
 <script src="game.js"></script>

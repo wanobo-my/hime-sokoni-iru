@@ -46,7 +46,7 @@ const Game = (() => {
 
   function scenery(cloud = true) {
     g.drawImage(BGS[ver.bg], 0, 0);
-    if (cloud) todoBox(g, 74, 26, 42, 22, 'くも', '(かり)'); todoBox(g, 26, 98, 26, 38, 'き', 'かり');
+    if (cloud) todoBox(g, 74, 26, 42, 22, '雲'); todoBox(g, 23, 98, 32, 38, '木');
     drawGround(g);
     const h = rise(); R('#7c3410', STEP[0], GY - h, STEP[1] - STEP[0] + 1, h + 2); R('#fcfcfc', STEP[0], GY - h, STEP[1] - STEP[0] + 1, 1);
     for (let y = GY - h + 1; y < GY + 1; y += 3) for (let x = STEP[0] + (y & 1) * 3; x < STEP[1]; x += 6) R('#e08850', x, y, Math.min(5, STEP[1] - x), 2);
@@ -426,5 +426,5 @@ const Game = (() => {
   }
   function wipe() { snd.stopBgm();  Object.assign(save, { got: {}, plays: 0, all: 0, lv: { 石: 1, 蝶: 1, 段: 1 }, v: 0, live: 0, lose: {} }); mode = 10; menu = 0; install(patchOf(0)); keep(); toTitle(); }
   const letGo = () => { for (const k in held) held[k] = 0; };
-  return { hurt, type, abandon: () => { save.live = 1; keep(); }, local, run, press, release, letGo, finger, power, channel, slap, wipe, save, count, get state() { return st; }, get world() { return w; }, get dark() { return dark; }, get last() { return res; }, get ver() { return ver; }, get mode() { return mode; }, spellOut: () => Spell.write(save), step, die, lo, draw };
+  return { get glow() { return crt ? crt.power * (1 - crt.snow * .3) : 0; }, hurt, type, abandon: () => { save.live = 1; keep(); }, local, run, press, release, letGo, finger, power, channel, slap, wipe, save, count, get state() { return st; }, get world() { return w; }, get dark() { return dark; }, get last() { return res; }, get ver() { return ver; }, get mode() { return mode; }, spellOut: () => Spell.write(save), step, die, lo, draw };
 })();

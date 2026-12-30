@@ -405,18 +405,19 @@ function rock(g, cx, by, w, h, o = {}) {
   if (o.crown) { const X = Math.round(cx) - 5, Y = Math.round(by - h) - 4; ['Y..Y..Y..Y', 'YY.YY.YY.Y', 'YYYYRYYYYY', 'yyyyyyyyyy'].forEach((r, j) => [...r].forEach((c, i) => c !== '.' && dot(c, X + i, Y + j))); }
 }
 
-function todoBox(g, x, y, a, b, l1, l2, base = '#8c8c94') {
+// scenery nobody has drawn yet: a grey box with a white site notice, like a vacant lot
+function todoBox(g, x, y, a, b, name, base = '#8c8c94') {
   g.fillStyle = '#d8d8d8'; g.fillRect(x, y, a, b); g.fillStyle = base; g.fillRect(x + 1, y + 1, a - 2, b - 2);
   g.fillStyle = '#a8a8b0'; const n = Math.max(a, b); for (let i = 0; i < n; i++) { const X = x + 1 + i / n * (a - 2) | 0, Y = y + 1 + i / n * (b - 2) | 0; g.fillRect(X, Y, 1, 1); g.fillRect(x + a - 2 - (X - x - 1), Y, 1, 1); }
-  const c = s => x + (a - [...s].length * 8) / 2 + .5;
-  if (l2) { txt(g, l1, c(l1), y + b / 2 - 9, '#fcfcfc', 1, '#40404c'); txt(g, l2, c(l2), y + b / 2 + 1, '#fcfcfc', 1, '#40404c'); } else txt(g, l1, c(l1), y + b / 2 - 4, '#fcfcfc', 1, '#40404c');
+  if (!name) return; const k = b > 30 ? 2 : 1, n1 = [...name].length * 8 * k, pw = Math.max(n1, 24) + 3, ph = 8 * k + 11, X = Math.round(x + (a - pw) / 2), Y = Math.round(y + (b - ph) / 2);
+  g.fillStyle = '#26262e'; g.fillRect(X - 1, Y, pw + 2, ph + 1); g.fillStyle = '#fcfcfc'; g.fillRect(X, Y, pw, ph);
+  txt(g, name, X + (pw - n1) / 2 + .5 | 0, Y + 1, '#26262e', k); txt(g, '予定地', X + (pw - 24) / 2 + .5 | 0, Y + 8 * k + 2, '#d02020');
 }
 
 // Ver 1.01: the background artist resigned and took the files.
 const drawTodo = g => {
-  todoBox(g, -1, -1, W + 2, 116, '', '', '#74747e'); todoBox(g, -1, 114, W + 2, 24, 'うみ (かり)', '', '#7c7c88');
-  todoBox(g, 118, 74, 48, 32, 'ゆうひ', '(かり)'); todoBox(g, 172, 34, 50, 78, 'おしろ', '(かり)'); todoBox(g, 24, 74, 44, 22, 'やま', '(かり)');
-  txt(g, 'そら (かり)', 76, 58, '#fcfcfc', 1, '#40404c');
+  todoBox(g, -1, -1, W + 2, 116, '', '#74747e'); todoBox(g, -1, 114, W + 2, 24, '海', '#7c7c88');
+  todoBox(g, 118, 72, 46, 34, '夕日'); todoBox(g, 172, 34, 50, 78, '城'); todoBox(g, 58, 76, 46, 32, '山'); todoBox(g, 126, 20, 40, 32, '空', '#74747e');
 };
 
 // Ver 1.02: the new artist is six and works in crayon.
