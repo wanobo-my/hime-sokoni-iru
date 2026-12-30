@@ -109,7 +109,7 @@ h1::before, .memo::before { content: ""; position: absolute; left: 50%; top: -9p
 #league li { display: grid; grid-template-columns: minmax(0, 1fr) 54px 52px; padding: 4px 0; border-top: 1px dashed #9db4d6; } #league b { font-weight: 400; } #league span { color: #52606e; } #league em { font: 19px/1.25 var(--pop); text-align: right; color: var(--red); } #league .you em { color: #8b8478; }
 
 /* --- the stamp card --- */
-.card { padding: 15px 14px 11px; background: var(--paper); border-radius: 8px; box-shadow: 3px 4px 0 rgba(90, 62, 0, .38); }
+.card { position: relative; padding: 15px 14px 11px; background: var(--paper); border-radius: 8px; box-shadow: 3px 4px 0 rgba(90, 62, 0, .38); }
 .card h2 { font: 25px/1.15 var(--pop); color: var(--red); }
 .sub { font: 16px/1.45 var(--hand); margin: 4px 0 9px; }
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 2px solid var(--red); border-width: 2px 0 0 2px; }
@@ -126,7 +126,9 @@ h1::before, .memo::before { content: ""; position: absolute; left: 50%; top: -9p
 #spell { padding: 4px 0 6px; } #letters { font: 19px/1.7 var(--hand); word-spacing: .3em; user-select: all; -webkit-user-select: all; }
 footer { padding: 12px 28px 16px; background: var(--ink); color: #fff6d0; font-size: 13px; line-height: 1.7; } footer a { color: inherit; }
 dialog { width: min(94vw, 860px); padding: 14px; border: 0; background: var(--shelf); box-shadow: 0 0 0 5px var(--ink), 0 22px 60px rgba(0, 0, 0, .5); } dialog::backdrop { background: rgba(23, 19, 15, .72); }
-#paper { display: block; width: 100%; height: auto; } .acts { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.sheet { position: relative; aspect-ratio: 1200 / 630; background: #f7f2e2; outline: 0; } .sheet span { position: absolute; inset: 0; display: grid; place-items: center; font: 20px/1 var(--hand); color: #8b8478; }
+#paper { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; } .acts { display: flex; flex-wrap: wrap; gap: 4px 12px; } .acts > * { flex: 1 1 auto; text-align: center; justify-content: center; }
+.extra { position: absolute; z-index: 3; right: -5px; top: -9px; width: 54px; height: 54px; display: grid; place-items: center; border: 4px solid currentColor; border-radius: 50%; font: 400 28px/1 var(--pop); color: #d5122a; transform: rotate(var(--r)); --r: 14deg; } .extra[hidden] { display: none; } .extra.slam { animation: slam .26s cubic-bezier(.3, 1.5, .5, 1); }
 
 @media (max-width: 440px) { .panel { gap: 9px; } .brand small { display: none; } .brand { font-size: 13px; } }
 @media (max-width: 385px) {
@@ -204,9 +206,9 @@ dialog { width: min(94vw, 860px); padding: 14px; border: 0; background: var(--sh
 .real .act { background: #c9101e; box-shadow: 0 0 1px rgba(40, 10, 0, .8), 1px 3px 4px rgba(60, 20, 0, .5); border-radius: 3px; z-index: 5; } .real .act.dull { background: #5d554d; }
 .real .record { background: none; border: 0; box-shadow: none; padding: 18px 20px 16px; } .real .record :is(h2, li) { -webkit-mask: var(--marker) 0 0 / 260px 200px; mask: var(--marker) 0 0 / 260px 200px; } .real #league li { border-top-color: transparent; }
 .real .record::after { content: "本日も在庫あり"; position: absolute; right: 20px; bottom: 12px; font: 27px/1 var(--hand); color: #31506e; opacity: .085; filter: blur(.8px); transform: rotate(-2deg); pointer-events: none; }
-.real .st b { -webkit-mask: var(--ink) var(--p) var(--p) / 160px 160px; mask: var(--ink) var(--p) var(--p) / 160px 160px; mix-blend-mode: multiply; opacity: 1; } .real .st:has(b) { font-size: 0; }
+.real .st b { -webkit-mask: var(--ink) var(--p) var(--p) / 160px 160px; mask: var(--ink) var(--p) var(--p) / 160px 160px; mix-blend-mode: multiply; opacity: 1; } .real .st:has(b) { font-size: 0; } .real .extra { -webkit-mask: var(--ink) -40px -20px / 160px 160px; mask: var(--ink) -40px -20px / 160px 160px; }
 .real footer { background: none; color: #d8cfba; padding-top: 20px; }
-.real dialog { background: var(--board, #6d4526) 0 0 / 560px 560px; box-shadow: 0 0 0 1px #2c1608, 0 22px 60px rgba(0, 0, 0, .6); border-radius: 7px; } .real #paper { box-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 6px 12px rgba(0, 0, 0, .35); }
+.real dialog { background: var(--board, #6d4526) 0 0 / 560px 560px; box-shadow: 0 0 0 1px #2c1608, 0 22px 60px rgba(0, 0, 0, .6); border-radius: 7px; } .real .sheet { box-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 6px 12px rgba(0, 0, 0, .35); }
 
 @media (min-width: 620px) and (max-width: 1019px) { .real .burst-box { width: 196px; height: 146px; } }
 @media (min-width: 1020px) {

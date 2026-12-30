@@ -31,13 +31,15 @@
   const cells = [...$('grid').children];
   function paint(slam) {
     cells.forEach((c, i) => { const d = DEATHS[i], got = Game.save.got[d.k]; c.setAttribute('aria-pressed', picked === i); c.setAttribute('aria-label', got ? `${i + 1} ${d.c}` : `${i + 1} まだ`); if (got && !c.querySelector('b')) { const b = document.createElement('b'); b.textContent = d.k; if (slam === d.k) b.className = 'slam'; c.append(b); } else if (!got) c.querySelector('b')?.remove(); });
-    $('tally').textContent = Game.count() + ' / ' + DEATHS.length;
+    $('tally').textContent = Game.count() + ' / ' + DEATHS.length; const x = $('extra'); x.hidden = !Game.save.got.木; x.className = 'extra' + (slam === '木' ? ' slam' : '');
     $('sub').textContent = Game.save.all ? '42種類、満了です。何もあげませんが、0秒で終わるモードが遊べます。' : '全42種（しに）。全部集めても、何もあげません。';
   }
   function tell(i) {
     const d = DEATHS[i], n = Game.save.got[d.k];
     $('detail').textContent = n ? `${i + 1}番「${d.c}」${n}回。${d.t.map(Game.local).join('').replace(/ /g, '')}` : `${i + 1}番の助言。${d.h}`;
   }
+  const margin = () => { $('detail').textContent = `欄外「木」${Game.save.got.木}回。${WOOD.t.join('').replace(/ /g, '')}`; };
+  $('extra').addEventListener('click', () => { picked = null; paint(); margin(); });
   $('grid').addEventListener('click', e => { const c = e.target.closest('.st'); if (!c) return; picked = +c.dataset.i; paint(); tell(picked); });
 
   // who is winning
@@ -62,8 +64,8 @@
     restored: () => { paint(); score(); say('おかえりなさい。42文字、よく入れましたね。'); },
     shake: () => { const p = $('pad'); p.classList.remove('pain'); void p.offsetWidth; p.classList.add('pain'); navigator.vibrate?.([60, 40, 60]); },
     end(d, r) {
-      if (r.first) { snd.play('stamp'); picked = DEATHS.indexOf(d); }
-      paint(r.first ? d.k : null); if (r.first) tell(picked); score(); $('spell').hidden = true;
+      if (r.first) { snd.play('stamp'); picked = d === WOOD ? null : DEATHS.indexOf(d); }
+      paint(r.first ? d.k : null); if (r.first) d === WOOD ? margin() : tell(picked); score(); $('spell').hidden = true;
       if (d.k === '真') stick(0, ['買取価格', '5円']);
       const line = r.full ? '本当に全部やったんですか。何もないと書いたのに。タイトル画面で、0秒モードをどうぞ。'
         : d.k === '真' && r.first ? d.m + 'タイトル画面で、11秒モードが選べます。'
@@ -171,27 +173,41 @@
   // the death certificate: a picture to send to friends and family
   const HOME_URL = document.querySelector('meta[property="og:url"]').content, here = () => /^https?:/.test(location.protocol) ? location.origin + location.pathname : HOME_URL;
   const words = r => r.d.e ? `【結末届】勇者は${r.at.toFixed(1)}秒で「${r.d.c}」を迎えました。` : `【死亡届】勇者（41）、${r.d.c}により死亡。享年${r.d.k === '老' ? '不明' : r.at.toFixed(1) + '秒'}。姫まであと${r.far.toFixed(1)}メートルでした。`;
-  let board = 0, shot = null, writing = Promise.resolve();
-  async function certificate(r) {
-    await Promise.all(['60px "Dela Gothic One"', '40px "Yusei Magic"', '800 30px "M PLUS 1p"'].map(f => document.fonts.load(f, '死亡届結末' + r.d.c + r.d.m + '勇者享年場所姫店長秒証明書メートル').catch(() => {})));
-    const c = $('paper'), q = c.getContext('2d'), P = (f, col = '#17130f') => { q.font = f; q.fillStyle = col; }, pop = '"Dela Gothic One", sans-serif', hand = '"Yusei Magic", cursive', go = '"M PLUS 1p", sans-serif';
-    c.width = 1200; c.height = 630; q.fillStyle = '#ffd60a'; q.fillRect(0, 0, 1200, 630); if (Stuff.on) { q.fillStyle = q.createPattern(Stuff.draw(mk(1, 1), 'wall', 560, 560, { d: 1, a: [1, 0, 0, 0] }), 'repeat'); q.fillRect(0, 0, 1200, 630); } else for (let y = 14; y < 630; y += 34) for (let x = 14; x < 1200; x += 34) { q.fillStyle = '#b98d00'; q.beginPath(); q.arc(x, y, 4, 0, 7); q.fill(); }
-    if (!Stuff.on) { q.fillStyle = 'rgba(90,62,0,.4)'; q.fillRect(44, 42, 1124, 560); } q.fillStyle = Stuff.on ? '#f7f2e2' : '#fffdf5'; q.fillRect(34, 30, 1124, 560); q.strokeStyle = '#17130f'; q.lineWidth = 3; q.strokeRect(52, 48, 1088, 524);
+  let board = 0, shot = null, writing = Promise.resolve(), slip = 0;
+  const atMost = (p, ms) => Promise.race([p, new Promise(f => setTimeout(f, ms))]);
+  function drawUp(r, skin) {
+    const c = mk(1200, 630), q = c.getContext('2d'), P = (f, col = '#17130f') => { q.font = f; q.fillStyle = col; }, pop = '"Dela Gothic One", sans-serif', hand = '"Yusei Magic", cursive', go = '"M PLUS 1p", sans-serif';
+    q.fillStyle = '#ffd60a'; q.fillRect(0, 0, 1200, 630); if (skin) { q.fillStyle = q.createPattern(Stuff.draw(mk(1, 1), 'wall', 560, 560, { d: 1, a: [1, 0, 0, 0] }), 'repeat'); q.fillRect(0, 0, 1200, 630); } else for (let y = 14; y < 630; y += 34) for (let x = 14; x < 1200; x += 34) { q.fillStyle = '#b98d00'; q.beginPath(); q.arc(x, y, 4, 0, 7); q.fill(); }
+    if (!skin) { q.fillStyle = 'rgba(90,62,0,.4)'; q.fillRect(44, 42, 1124, 560); } q.fillStyle = skin ? '#f7f2e2' : '#fffdf5'; q.fillRect(34, 30, 1124, 560); q.strokeStyle = '#17130f'; q.lineWidth = 3; q.strokeRect(52, 48, 1088, 524);
     P('58px ' + pop); q.fillText(r.d.e ? '結末届' : '死亡届', 78, 122); P('500 22px ' + go); q.fillText('なげやりソフト　おもちゃ売場　御中', 312, 118);
     // the scene, and the portrait
     q.imageSmoothingEnabled = false; q.fillStyle = '#17130f'; q.fillRect(76, 148, 420, 318); if (r.shot) q.drawImage(r.shot, 82, 154, 408, 306); P('500 20px ' + go); q.fillText('現場写真', 78, 496);
     const rows = [['氏名', '勇者（41）'], [r.d.e ? '結末' : '死因', r.d.c], [r.d.e ? '記録' : '享年', r.d.k === '老' ? '不明' : r.at.toFixed(1) + '秒'], ['場所', `姫まであと${r.far.toFixed(1)}メートル`]];
     rows.forEach(([a, b], i) => { const y = 148 + i * 80; q.lineWidth = 2; q.strokeRect(524, y, 590, 80); q.fillStyle = '#ffe98a'; q.fillRect(525, y + 1, 118, 78); P('800 26px ' + go); q.fillText(a, 556, y + 50); let z = 44; do P(z-- + 'px ' + (i === 1 ? pop : hand), i === 1 ? '#e3001b' : '#17130f'); while (q.measureText(b).width > 440); q.fillText(b, 664, y + 55); });
-    P('26px ' + hand); let ln = '', y = 510; for (const ch of '店長「' + r.d.m + '」') { if (q.measureText(ln + ch).width > 462) { q.fillText(ln, 524, y); ln = ''; y += 36; } ln += ch; } q.fillText(ln, 524, y);
+    P('26px ' + hand); let ln = '', y = 510; for (const ch of '店長「' + r.d.m + '」') { if (q.measureText(ln + ch).width > 462 && !'。、」！？ー'.includes(ch)) { q.fillText(ln, 524, y); ln = ''; y += 36; } ln += ch; } q.fillText(ln, 524, y);
     const seal = mk(130, 130), z = seal.getContext('2d'); z.translate(65, 65); z.strokeStyle = z.fillStyle = 'rgb(206,16,38)'; z.lineWidth = 7; z.beginPath(); r.d.e ? z.rect(-50, -50, 100, 100) : z.arc(0, 0, 53, 0, 7); z.stroke(); z.font = '60px ' + pop; z.textAlign = 'center'; z.fillText(r.d.k, 0, 22);
-    if (Stuff.on) { z.globalCompositeOperation = 'destination-in'; z.drawImage(Stuff.draw(mk(1, 1), 'ink', 130, 130, { d: 1 }), -65, -65); }
+    if (skin) { z.globalCompositeOperation = 'destination-in'; z.drawImage(Stuff.draw(mk(1, 1), 'ink', 130, 130, { d: 1 }), -65, -65); }
     q.save(); q.translate(1066, 498); q.rotate(-.2); q.globalCompositeOperation = 'multiply'; q.drawImage(seal, -65, -65); q.restore();
     P('800 20px ' + go); q.fillText(here().replace(/^https?:\/\//, '').replace(/\/(index\.html)?$/, ''), 78, 546);
-    if (Stuff.on) { q.save(); q.globalCompositeOperation = 'hard-light'; q.drawImage(Stuff.draw(mk(1, 1), 'tag', 1124, 560, { d: 1, m: 34, a: [2, 0, 0, 0], z: 5 }), 0, -4); q.restore(); }
-    c.setAttribute('aria-label', words(r)); shot = await new Promise(f => c.toBlob(b => f(b && new File([b], 'shibou-todoke.png', { type: 'image/png' })), 'image/png'));
-    $('x').href = 'https://x.com/intent/post?text=' + encodeURIComponent(words(r) + '\n#ひめそこにいる\n') + '&url=' + encodeURIComponent(here()); $('share').hidden = !navigator.share;
+    if (skin) { q.save(); q.globalCompositeOperation = 'hard-light'; q.drawImage(Stuff.draw(mk(1, 1), 'tag', 1124, 560, { d: 1, m: 34, a: [2, 0, 0, 0], z: 5 }), 0, -4); q.restore(); }
+    return c;
   }
-  $('report').addEventListener('click', () => { const r = Game.last; if (!r) return; snd.play('stamp'); if (Stuff.on && !board) { board = 1; document.documentElement.style.setProperty('--board', Stuff.image('wall', 560, 560, { a: [0, 0, 0, 0], t: 'image/jpeg' })); } shot = null; writing = certificate(r); $('desk').showModal(); });
+  // Every report is drawn on a new sheet and shown as a new picture. Reusing one canvas left the first
+  // certificate on screen for good on an iPhone. Nothing here may wait forever, fonts included.
+  async function certificate(r, no) {
+    await atMost(Promise.all(['60px "Dela Gothic One"', '40px "Yusei Magic"', '800 30px "M PLUS 1p"'].map(f => document.fonts.load(f, '死亡届結末' + r.d.c + r.d.m + '勇者享年場所姫店長秒証明書メートル').catch(() => {}))), 1000);
+    if (no !== slip) return;
+    let c; try { c = drawUp(r, Stuff.on); } catch (e) { console.warn(e.message); c = drawUp(r, false); }
+    // encoded on the spot: toBlob waits for a quiet moment, and a running game never has one
+    const png = c.toDataURL('image/png'); $('paper').src = png; $('paper').alt = words(r); $('paper').hidden = false; c.width = c.height = 0;
+    shot = new File([Uint8Array.from(atob(png.split(',')[1]), s => s.charCodeAt(0))], 'shibou-todoke.png', { type: 'image/png' });
+  }
+  $('report').addEventListener('click', () => {
+    const r = Game.last; if (!r) return; snd.play('stamp'); if (Stuff.on && !board) { board = 1; document.documentElement.style.setProperty('--board', Stuff.image('wall', 560, 560, { a: [0, 0, 0, 0], t: 'image/jpeg' })); }
+    shot = null; $('paper').hidden = true; $('paper').removeAttribute('src'); $('desk').setAttribute('aria-label', r.d.e ? '結末届' : '死亡届');
+    $('x').href = 'https://x.com/intent/post?text=' + encodeURIComponent(words(r) + '\n#ひめそこにいる\n') + '&url=' + encodeURIComponent(here()); $('share').hidden = !navigator.share;
+    writing = certificate(r, ++slip); $('desk').showModal(); $('sheet').focus({ preventScroll: true });
+  });
   $('save').addEventListener('click', async () => { await writing; if (!shot) return; const a = document.createElement('a'); a.href = URL.createObjectURL(shot); a.download = shot.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
   $('share').addEventListener('click', async () => { const d = { text: words(Game.last) + '\n#ひめそこにいる\n' + here() }; try { await navigator.share(shot && navigator.canShare?.({ files: [shot] }) ? { ...d, files: [shot] } : d); } catch (e) {} });
   $('shut').addEventListener('click', () => $('desk').close());

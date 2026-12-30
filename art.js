@@ -406,19 +406,25 @@ function rock(g, cx, by, w, h, o = {}) {
 }
 
 // scenery nobody has drawn yet: a grey box with a white site notice, like a vacant lot
-function todoBox(g, x, y, a, b, name, base = '#8c8c94') {
-  g.fillStyle = '#d8d8d8'; g.fillRect(x, y, a, b); g.fillStyle = base; g.fillRect(x + 1, y + 1, a - 2, b - 2);
+function todoBox(g, x, y, a, b, name, note = '予定地') {
+  g.fillStyle = '#d8d8d8'; g.fillRect(x, y, a, b); g.fillStyle = '#8c8c94'; g.fillRect(x + 1, y + 1, a - 2, b - 2);
   g.fillStyle = '#a8a8b0'; const n = Math.max(a, b); for (let i = 0; i < n; i++) { const X = x + 1 + i / n * (a - 2) | 0, Y = y + 1 + i / n * (b - 2) | 0; g.fillRect(X, Y, 1, 1); g.fillRect(x + a - 2 - (X - x - 1), Y, 1, 1); }
-  if (!name) return; const k = b > 30 ? 2 : 1, n1 = [...name].length * 8 * k, pw = Math.max(n1, 24) + 3, ph = 8 * k + 11, X = Math.round(x + (a - pw) / 2), Y = Math.round(y + (b - ph) / 2);
+  const k = b > 30 ? 2 : 1, n1 = [...name].length * 8 * k, pw = Math.max(n1, 24) + 3, ph = 8 * k + 11, X = Math.round(x + (a - pw) / 2), Y = Math.round(y + (b - ph) / 2);
   g.fillStyle = '#26262e'; g.fillRect(X - 1, Y, pw + 2, ph + 1); g.fillStyle = '#fcfcfc'; g.fillRect(X, Y, pw, ph);
-  txt(g, name, X + (pw - n1) / 2 + .5 | 0, Y + 1, '#26262e', k); txt(g, '予定地', X + (pw - 24) / 2 + .5 | 0, Y + 8 * k + 2, '#d02020');
+  txt(g, name, X + (pw - n1) / 2 + .5 | 0, Y + 1, '#26262e', k); txt(g, note, X + (pw - note.length * 8) / 2 + .5 | 0, Y + 8 * k + 2, '#d02020');
 }
 
-// Ver 1.01: the background artist resigned and took the files.
-const drawTodo = g => {
-  todoBox(g, -1, -1, W + 2, 116, '', '#74747e'); todoBox(g, -1, 114, W + 2, 24, '海', '#7c7c88');
-  todoBox(g, 118, 72, 46, 34, '夕日'); todoBox(g, 172, 34, 50, 78, '城'); todoBox(g, 58, 76, 46, 32, '山'); todoBox(g, 126, 20, 40, 32, '空', '#74747e');
-};
+// Ver 1.03: the tree is finished. The whole budget went into it.
+const TREE = (() => {
+  const c = mk(64, 80), g = c.getContext('2d'), r = rng(31), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+  const bark = ['#2c140c', '#4c2414', '#74401c', '#a06430', '#d09850'];
+  for (let y = 40; y < 80; y++) { const f = Math.max(0, y - 70), a = 4.2 + f * f * .075 + Math.max(0, 48 - y) * .16, mid = 32 + Math.sin(y * .13) * 1.4; for (let x = Math.ceil(mid - a); x <= mid + a; x++) { const u = (x - mid) / a, v = 1.9 + u * 1.5 + Math.sin(x * 2.1 + Math.sin(y * .32) * 1.7) * .85 - (y < 54 ? (54 - y) * .11 : 0); px(x, y, Math.abs(u) > .86 ? bark[0] : bark[Math.max(0, Math.min(4, v + (B[(y & 3) * 4 + (x & 3)] - 7.5) / 16 | 0))]); } }
+  const leaf = ['#06281c', '#0c4424', '#18682c', '#349434', '#78c040', '#d0e868'], blobs = [[32, 25, 21], [15, 29, 13], [49, 28, 13], [23, 14, 13], [41, 13, 12], [10, 38, 9], [54, 38, 9], [25, 38, 12], [40, 39, 12], [32, 9, 9]];
+  const top = new Array(64 * 50).fill(-1);
+  for (const [bx, by, br] of blobs) for (let y = 0; y < 50; y++) for (let x = 0; x < 64; x++) { const dx = (x - bx) / br, dy = (y - by) / (br * .86), d = Math.hypot(dx, dy) + (r() - .5) * .1; if (d > 1) continue; const z = Math.sqrt(1 - Math.min(1, d * d)), v = 1.1 + (dx * .5 - dy * .75 + z * .5) * 2.6 - y * .012 + (r() - .5) * 1.1; top[y * 64 + x] = d > .9 && dy > 0 ? Math.min(v, .6) : v; }
+  top.forEach((v, i) => { if (v < 0 && v !== -1) v = 0; if (v === -1) return; const x = i % 64, y = i / 64 | 0, edge = [i - 1, i + 1, i - 64, i + 64].some(k => top[k] === undefined || top[k] === -1); px(x, y, leaf[edge ? (x > 34 && y < 30 ? 4 : 0) : Math.max(0, Math.min(5, v + (B[(y & 3) * 4 + (x & 3)] - 7.5) / 14 | 0))]); });
+  return c;
+})();
 
 // Ver 1.02: the new artist is six and works in crayon.
 const CRAYON = (() => {

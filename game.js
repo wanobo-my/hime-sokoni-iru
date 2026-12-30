@@ -6,11 +6,13 @@ const Game = (() => {
   const save = { got: {}, plays: 0, all: 0, lv: { 石: 1, 蝶: 1, 段: 1 }, v: 0, live: 0, lose: {} };
   try { const s = JSON.parse(localStorage.getItem('hime-sokoni-iru')); if (s && s.got) { Object.assign(save, s); save.lv = { 石: 1, 蝶: 1, 段: 1, ...s.lv }; } } catch (e) {}
   const keep = () => { try { localStorage.setItem('hime-sokoni-iru', JSON.stringify(save)); } catch (e) {} };
-  const count = () => DEATHS.filter(d => save.got[d.k]).length;
+  const count = () => DEATHS.filter(d => save.got[d.k]).length + (save.got.木 ? 1 : 0), ending = k => k === '木' ? WOOD : DEATHS.find(d => d.k === k);
 
   let crt, on = {}, st = 'title', T = 0, w, D = null, res = null, mode = 10, idle = 0, dark = 0, menu = 0, weak = 0, ver = patchOf(0), upd = null, spell = null, ad = null;
   const items = () => [10, ...(save.got['真'] ? [11] : []), ...(save.all ? [0] : []), 'じゅもん'];
-  const BGS = { sunset: SUNSET, todo: (() => { const c = mk(W, H); drawTodo(c.getContext('2d')); return c; })(), crayon: CRAYON };
+  const BGS = { sunset: SUNSET, crayon: CRAYON };
+  // the tree: 0 still planned, 1 finished, 2 already gone. Each round of updates gets one.
+  const round = () => 1 + Math.floor(ver.id / PATCHES.length), wood = () => !ver.tree ? 0 : save.fell === round() ? 2 : 1;
   const install = v => { ver = v; garble.on = !!v.moji; };
   const HUDINK = () => ver.bg === 'crayon' ? [PAL.K, '#fcfcfc'] : ['#fcfcfc', PAL.K];
   const theme = () => ver.hum ? snd.hum() : snd.bgm();
@@ -24,7 +26,7 @@ const Game = (() => {
     t: 0, x: 14, y: GY, vy: 0, air: false, hold: 0, face: 1, walk: 0, dog: 0, dogs: 0, dogHit: false, presses: 0, touched: false, top: GY,
     stone: { x: save.lv.石 > 6 ? 122 : 56, w: ROCK[save.lv.石 - 1][0], h: ROCK[save.lv.石 - 1][1], big: save.lv.石 > 6, turn: 0, gone: false }, coin: { x: 162, gone: false }, block: { gone: false, bump: 0 },
     sign: { a: 0, s: 0, t: 0, x: 184, y: GY, gone: false }, fly: { x: 84, y: 100 }, hime: { x: HOME, y: GY, h: 0, rot: 0, f: 0, say: '', on: false, back: false, lift: 0 },
-    bits: [], score: 0, noScore: false, rest: 0, slaps: 0
+    tree: { a: 0, front: false }, bits: [], score: 0, noScore: false, rest: 0, slaps: 0
   });
   const bit = (x, y, vx, vy, draw, life = 2, gv = 260) => w.bits.push({ x, y, vx, vy, draw, life, gv, t: 0 });
 
@@ -44,10 +46,14 @@ const Game = (() => {
   }
   const shout = (s, x, y, col = PAL.R) => { const n = [...s].length * 16; x = Math.max(3, Math.min(W - n - 3, x - n / 2)); for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2]]) txt(g, s, x + a, y + b, PAL.K, 2); txt(g, s, x, y, col, 2); };
 
+  function tree() {
+    const a = w.tree.a, k = Math.sin(Math.max(0, a)); g.save(); if (a > .3) { g.beginPath(); g.rect(-20, -40, W + 40, GY + 43); g.clip(); }
+    g.translate(39 + k * 5, GY + 1 - k ** 5 * 17); g.rotate(a); g.scale(1 - k * .2, 1); g.drawImage(TREE, -32, -80); g.restore();
+  }
   function scenery(cloud = true) {
     g.drawImage(BGS[ver.bg], 0, 0);
-    if (cloud) todoBox(g, 74, 26, 42, 22, '雲'); todoBox(g, 23, 98, 32, 38, '木');
-    drawGround(g);
+    if (cloud) todoBox(g, 74, 26, 42, 22, '雲'); const k = wood(); if (k !== 1) todoBox(g, 23, 98, 32, 38, '木', k ? '跡地' : '予定地');
+    drawGround(g); if (k === 1 && !w.tree.front) tree();
     const h = rise(); R('#7c3410', STEP[0], GY - h, STEP[1] - STEP[0] + 1, h + 2); R('#fcfcfc', STEP[0], GY - h, STEP[1] - STEP[0] + 1, 1);
     for (let y = GY - h + 1; y < GY + 1; y += 3) for (let x = STEP[0] + (y & 1) * 3; x < STEP[1]; x += 6) R('#e08850', x, y, Math.min(5, STEP[1] - x), 2);
   }
@@ -94,7 +100,7 @@ const Game = (() => {
   function die(k) {
     if (st !== 'play') return;
     snd.stopBgm(); snd.rise(false); save.live = 0; keep();
-    D = { k, t: 0, x: w.x, y: w.y, face: w.face, at: w.t, fired: {}, i: DEATHS.find(d => d.k === k) };
+    D = { k, t: 0, x: w.x, y: w.y, face: w.face, at: w.t, fired: {}, i: ending(k) };
     st = 'dying'; w.dog = k === '腰' || k === '赦' || k === '和' ? 9 : 0;
     const s = SCENE[k]; if (s.start) s.start();
   }
@@ -151,6 +157,7 @@ const Game = (() => {
     }
     if (!w.coin.gone && hit(w.coin.x + 3, GY - 4, 2, 4)) { w.coin.gone = true; return die('盗'); }
     if (w.touched && !w.air && Math.abs(w.x - w.hime.x) < 11 && w.hime.h < 4) return die(ver.sub ? '代' : '違');
+    if (wood() === 1 && w.touched && w.x > 30 && w.x < 90) return die('木');
     if (w.x < 2) return die('帰');
     if (w.x > W - 2) return die('過');
     himeMoves(dt);
@@ -238,6 +245,15 @@ const Game = (() => {
     岩: { d: 2, start: () => { snd.play('thud'); once2(.1, 'aah'); }, draw() { w.stone.x -= 1.1; w.stone.turn -= .08; shaky(1, 3, () => world({ hero: false })); flat(D.x, D.y); soul(D.x, D.y, .8); } },
     代: { d: 1.7, start: () => { snd.play('trip'); w.hime.say = '……'; }, draw() { world({ hero: false }); D.y = GY; fallen(); } },
     雲: { d: 1.8, start: () => { snd.play('clang'); once2(.35, 'aah'); }, draw() { shaky(.3, 3, () => world({ hero: false })); drop(.3, 0); if (D.t < .35) { zig(D.x - 14, 44); zig(D.x + 8, 44); shout('ゴンッ', D.x + 4, 62, PAL.Y); } } },
+    // He runs, for once. It makes no difference.
+    木: { d: 2.9, snap: 1.9, start: () => { w.tree.front = true; [0, .16, .3].forEach(t => once2(t, 'crack')); once2(.45, 'aah'); once2(1.32, 'boom'); once2(1.34, 'thud'); }, step() {
+      const u = Math.max(0, D.t - .5); w.tree.a = D.t < .5 ? Math.sin(D.t * 46) * .025 : Math.min(1.5, .1 * u + 2.06 * u * u); D.from ??= D.x; if (D.t > .42 && D.t < 1.32) D.x = Math.min(92, D.from + (D.t - .42) * 72);
+      D.y = D.t < .42 ? Math.min(GY, D.y + 3) : GY - (D.x > 44 && D.x < 72 ? Math.sin((D.x - 44) / 28 * 3.14) * 19 : 0);
+      if (D.t > 1.32 && !D.leaves) { D.leaves = 1; const r = rng(8); for (let i = 0; i < 30; i++) { const c = ['#349434', '#78c040', '#d0e868', '#18682c'][i & 3], q = r() * 6; bit(62 + r() * 56, GY - 8 - r() * 20, (r() - .5) * 90, -50 - r() * 90, b => R(c, b.x + Math.sin(b.t * 6 + q) * 4, Math.min(GY - 1, b.y), 2, 2), 2.4, 110); } }
+    }, draw() {
+      const hit = D.t > 1.32, run = D.t > .42; shaky(hit && D.t < 1.7 ? 9 : 0, 4, () => { world({ hero: false, hud: false }); if (hit || w.tree.a < .3) tree(); if (hit) flat(D.x, GY); else hero({ name: !run ? 'heroJ' : (D.t * 14 | 0) & 1 ? 'heroW1' : 'heroW2', x: D.x, y: D.y, face: 1 }); if (!hit && w.tree.a >= .3) tree(); drawBits(); hud(); });
+      if (!run) shout('メキッ', 74, 74, PAL.Y); else if (!hit) bubble('！', D.x + 6, D.y - 20, D.x); soul(D.x, GY - 24, 1.75); if (D.t > 1.9) { box(g, 52, 52, 120, 18, '#fcfcfc', PAL.K); txt(g, 'また らいねん つくります', 60 + 4, 57, PAL.K); }
+    } },
     眠: { d: 2.4, start: () => { once2(1.3, 'chime'); }, draw() { world({ hero: false }); g.globalAlpha = Math.min(.72, D.t * .5); R('#080420', 0, 0, W, H); g.globalAlpha = 1; hero({ name: 'hero', rot: Math.min(1, D.t * 3) * -1.571, x: D.x + 4, y: D.y + 3 }); 'zZZ'.split('').forEach((c, i) => txt(g, c, D.x + 8 + i * 10, D.y - 26 - i * 11 - Math.sin(D.t * 4 + i) * 2, '#fcfcfc', i > 1 ? 2 : 1)); if (D.t > 1.4) soul(D.x + 4, D.y, 1.4); } },
     銭: { d: 1.7, start: () => { snd.play('coin'); once2(.45, 'clang'); }, draw() { const k = Math.min(1, D.t / .45), r = 17, y = -20 + k * k * (D.y - r + 21), x = Math.max(r + 2, D.x); shaky(D.t > .45 && D.t < .65 ? 9 : 0, 3, () => world({ hero: false })); if (k < 1) hero({ name: 'heroJ' }); else flat(D.x, D.y); disc(x, y, r, PAL.K); disc(x, y, r - 1, '#c4c8d4'); disc(x, y, r - 4, '#a0a4b4'); disc(x - 1, y - 1, r - 5, '#c4c8d4'); txt(g, '100', x - 12, y - 4, PAL.K); R('#fcfcfc', x - 11, y - 10, 5, 2); soul(D.x, D.y - 34, .8); } },
     叩: { d: 1.9, start: () => { snd.play('thud'); once2(.3, 'spin'); once2(.9, 'aah'); }, draw() { const k = Math.min(1, D.t * 2.2) * .22, s = Math.max(0, D.t - .35); R('#000', 0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.rotate(k); g.scale(1.12, 1.12); g.translate(-W / 2, -H / 2); w.stone.x += s * 2.4; w.coin.x += s * 2; w.stone.turn += s * .2; world({ hero: false, hime: false }); const x = D.x + s * s * 150; hero({ name: 'heroD', x, rot: s * 6 }); if (ver.sub) rock(g, 204 + s * s * 50, GY, 18, 13, { face: 1, crown: 1, turn: s * 5 }); else spr(g, 'hime', 196 + s * s * 50, GY - 24, { rot: s * 2 }); g.restore(); } },
@@ -314,6 +330,7 @@ const Game = (() => {
   function grow(d) {
     if (d.k === '和') { const was = save.lv.石; save.lv.石 = 1; return was > 1 ? { a: 'こいしは もとの おおきさに もどった。' } : null; }
     if (d.k === '赦') { const any = Object.values(save.lv).some(v => v > 1); save.lv = { 石: 1, 蝶: 1, 段: 1 }; return any ? { a: 'てきも みんな ゆるされて Lv1。' } : null; }
+    if (d.k === '木') { save.fell = round(); return { a: 'よていちは あとちに なった。' }; }
     const p = PET[d.k]; if (!p) return null;
     save.lose[p] = (save.lose[p] || 0) + 1; const nm = p === '石' && save.lv.石 > 6 ? 'いわ' : PETNAME[p], xp = 48 * save.lv[p];
     if (save.lv[p] >= 9) return { a: nm + 'は もう じゅうぶん つよい。' };
@@ -322,7 +339,7 @@ const Game = (() => {
   function finish(d, at) {
     const first = d !== ZERO && !save.got[d.k];
     if (d !== ZERO) save.got[d.k] = (save.got[d.k] || 0) + 1;
-    const full = !save.all && count() === DEATHS.length; if (full) save.all = 1;
+    const full = !save.all && DEATHS.every(q => save.got[q.k]); if (full) save.all = 1;
     const text = d.t.map(local), name = local(d.n), far = w ? Math.max(0, (HOME - (D ? D.x : 14)) * 8 / 190) : 8, up = grow(d); save.live = 0; res0 = at;
     keep();
     st = 'result'; T = 0; res = { d, at, first, full, text, name, far, up, shot: D && D.shot, rung: false, score: w ? w.score : 0 };
@@ -414,7 +431,7 @@ const Game = (() => {
     else if (st === 'play') play(dt);
     else if (st === 'dying') {
       D.t += dt; (D.cues || []).forEach(c => { if (!c[2] && D.t >= c[0]) { c[2] = 1; snd.play(c[1]); } });
-      const s = SCENE[D.k]; if (s.step) s.step(); if (!D.shot && D.t > Math.min(s.d * .62, 1.25)) { draw(); D.shot = mk(W, H); D.shot.getContext('2d').drawImage(lo, 0, 0); } if (D.t > s.d) finish(D.i, D.at);
+      const s = SCENE[D.k]; if (s.step) s.step(); if (!D.shot && D.t > (s.snap || Math.min(s.d * .62, 1.25))) { draw(); D.shot = mk(W, H); D.shot.getContext('2d').drawImage(lo, 0, 0); } if (D.t > s.d) finish(D.i, D.at);
     } else if (st === 'result' && !res.rung && T > .1) { res.rung = true; snd.play(res.d.e ? 'chime' : 'bell'); }
     else if (st === 'result' && res.up && res.up.b && !res.up.rang && T > 1.7) { res.up.rang = 1; snd.play('levelup'); }
   }
@@ -424,7 +441,7 @@ const Game = (() => {
     const loop = now => { acc += Math.min(.1, (now - last) / 1000); last = now; while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60; } draw(); crt.draw(now / 1000); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
-  function wipe() { snd.stopBgm();  Object.assign(save, { got: {}, plays: 0, all: 0, lv: { 石: 1, 蝶: 1, 段: 1 }, v: 0, live: 0, lose: {} }); mode = 10; menu = 0; install(patchOf(0)); keep(); toTitle(); }
+  function wipe() { snd.stopBgm();  Object.assign(save, { got: {}, plays: 0, all: 0, lv: { 石: 1, 蝶: 1, 段: 1 }, v: 0, live: 0, lose: {}, fell: 0 }); mode = 10; menu = 0; install(patchOf(0)); keep(); toTitle(); }
   const letGo = () => { for (const k in held) held[k] = 0; };
   return { get glow() { return crt ? crt.power * (1 - crt.snow * .3) : 0; }, hurt, type, abandon: () => { save.live = 1; keep(); }, local, run, press, release, letGo, finger, power, channel, slap, wipe, save, count, get state() { return st; }, get world() { return w; }, get dark() { return dark; }, get last() { return res; }, get ver() { return ver; }, get mode() { return mode; }, spellOut: () => Spell.write(save), step, die, lo, draw };
 })();

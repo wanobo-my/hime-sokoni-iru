@@ -81,7 +81,7 @@
   </section>
 
   <section class="card" aria-label="死因スタンプカード">
-    <h2>死因スタンプカード</h2>
+    <h2>死因スタンプカード</h2><button class="extra" id="extra" aria-label="欄外 木" hidden>木</button>
     <p class="sub" id="sub">全42種（しに）。全部集めても、何もあげません。</p>
     <div class="grid" id="grid"></div>
     <p class="detail" id="detail">マスを押すと、店長の助言が読めます。</p>
@@ -94,7 +94,7 @@
   <p>使用フォント：<a href="https://littlelimit.net/misaki.htm">美咲フォント</a>、Press Start 2P、Dela Gothic One、Yusei Magic、M PLUS 1p</p>
 </footer>
 <dialog id="desk" aria-label="届け出">
-  <canvas id="paper" width="1200" height="630" role="img"></canvas>
+  <div class="sheet" id="sheet" tabindex="-1"><span>記入中です。</span><img id="paper" width="1200" height="630" alt="" hidden></div>
   <div class="acts"><button class="act" id="save">画像を保存</button><button class="act" id="share" hidden>共有する</button><a class="act" id="x" href="https://x.com/intent/post" target="_blank" rel="noopener">Xに書く</a><button class="act dull" id="shut">閉じる</button></div>
 </dialog>
 <script src="font.js"></script>
